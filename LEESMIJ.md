@@ -26,16 +26,22 @@ en een wachtwoord van 4 letters + 3 cijfers. De lijst krijg je apart (niet in de
 Bij de **eerste aanmelding** moet elke leerkracht meteen een eigen wachtwoord kiezen (minstens 6 tekens);
 pas daarna kan hij of zij een remediëring doorgeven. Later wijzigen kan onderaan de pagina.
 
-## Zolang de beheerderssite er nog niet is
+## Beheerderssite
 
-Dit doe je in Supabase → **SQL Editor**:
+https://gerardwalschap.github.io/RemPlanner/beheer.html – aanmelden met het beheerderswachtwoord
+(bij de eerste aanmelding kies je een eigen wachtwoord van minstens 8 tekens).
 
-* Datum en deadline van het open moment instellen:
-  `update momenten set datum = '2027-01-20', deadline = '2027-01-13 16:00+01' where open;`
-* Wachtwoord van een leerkracht opnieuw instellen (bij de volgende aanmelding kiest hij of zij weer een eigen wachtwoord):
-  `update leerkrachten set wachtwoord_hash = crypt('nieuw123', gen_salt('bf')), moet_wijzigen = true where gebruikersnaam = 'voornaam.familienaam';`
-* Alle ingaven bekijken:
-  `select l.naam, r.vak, r.uren, (select string_agg(ll.naam||' ('||ll.klas||')', ', ') from leerlingen ll where ll.id = any(r.leerlingen)) as leerlingen from remedieringen r join leerkrachten l on l.id = r.leerkracht_id order by l.naam;`
+* **Momenten** – een remediëringsmoment aanmaken (naam, datum, deadline, 1–3 lesuren) en openzetten.
+  Er staat altijd hoogstens één moment open; oudere momenten blijven bewaard met hun ingaven en rooster.
+* **Beschikbaarheid** – per leerkracht per lesuur aanvinken wie die dag op school is.
+* **Ingaven** – alle doorgegeven remediëringen (ook afdrukbaar) en wie nog niets doorgaf.
+* **Rooster** – automatisch maken, per groep leerkracht en lokaal aanpassen, opslaan als concept,
+  afdrukken (per lesuur, per leerkracht of per klas) en **vrijgeven**. Pas na het vrijgeven ziet
+  elke leerkracht zijn eigen rooster op de leerkrachtensite.
+* **Lokalen** – de lijst met lokalen die de planner mag gebruiken.
+* **Leerkrachten** – overzicht en een nieuw startwachtwoord geven als iemand het vergeten is.
+
+Leerkrachten, lesopdrachten en klaslijsten wijzigen kan (nog) niet op de site.
 
 > Een gratis Supabase-project wordt gepauzeerd na 7 dagen zonder gebruik. Je krijgt dan een mail;
 > klik in het dashboard op **Restore**. Er gaat niets verloren.

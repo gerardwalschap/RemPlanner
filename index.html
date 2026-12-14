@@ -183,6 +183,14 @@ function vApp(){
     <td style="white-space:nowrap">${m.gesloten?'':`<button class="sec" data-act="r-edit" data-id="${esc(r.id)}">Bewerken</button> <button class="sec" data-act="r-del" data-id="${esc(r.id)}">${armed===r.id?'Zeker?':'Verwijderen'}</button>`}</td></tr>`).join('')}</tbody></table>`
     :'<p class="mut" style="margin:0">Je hebt nog geen remediëringen doorgegeven voor dit moment.</p>'}</div>`:'';
 
+  let rooster='';
+  if(D.rooster){const ro=D.rooster,per=Object.fromEntries(ro.items.map(i=>[i.h,i]));
+    rooster=`<div class="panel moment" style="border-left-color:var(--g)"><h2>Mijn rooster · ${esc(ro.naam)}</h2>
+    <p class="mut" style="margin:0 0 10px">${esc(datumTekst(ro.datum)||'')}</p>
+    <table class="stack"><thead><tr><th>Lesuur</th><th>Opdracht</th><th>Lokaal</th><th>Leerlingen</th></tr></thead><tbody>
+    ${Array.from({length:ro.lesuren},(_,h)=>{const i=per[h];return`<tr><td><b>Lesuur ${h+1}</b></td>${i?`<td>${i.type==='rem'?'Remediëring '+esc(i.vak):'Toezicht vrije studie '+esc(i.klas)}</td><td>${esc(i.lokaal||'nog niet bepaald')}</td>
+      <td>${i.type==='rem'?i.leerlingen.map(x=>esc(x.naam)+' ('+esc(x.klas)+')').join(', '):`<details><summary>${i.leerlingen.length} leerlingen van ${esc(i.klas)}</summary>${i.leerlingen.map(x=>esc(x.naam)).join(', ')}</details>`}</td>`:'<td colspan="3" class="mut">geen opdracht</td>'}</tr>`}).join('')}
+    </tbody></table></div>`}
   const ww=`<div class="panel"><details id="ww-det"><summary>Wachtwoord wijzigen</summary>
     <form id="ww" class="row" style="margin-top:12px">
       <div><label for="ww-oud">Huidig wachtwoord</label><input id="ww-oud" type="password" autocomplete="current-password" required></div>
@@ -190,7 +198,7 @@ function vApp(){
       <button type="submit">Wijzigen</button></form></details></div>`;
 
   const ber=melding?`<p class="${melding.ok?'goed':'fout'}" role="${melding.ok?'status':'alert'}">${esc(melding.tekst)}</p>`:'';
-  app.innerHTML=momentHtml+ber+lesopdr+formHtml+lijst+ww+
+  app.innerHTML=rooster+momentHtml+ber+lesopdr+formHtml+lijst+ww+
     `<p class="note">Wat je hier doorgeeft gaat rechtstreeks naar de beheerder, die er na de deadline het rooster van die dag mee maakt.</p>`;
 }
 
