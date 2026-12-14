@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RemPlanner · Remediëring 3e graad</title>
+<style>
+/* Huisstijl De Resonant, gelijk aan het leerpadenplatform */
+:root{color-scheme:light;
+--g:#1c4e8a;--gl:#e8f0fa;--or:#e8772e;--orl:#fdf0e6;
+--bg:#ffffff;--achter:#f4f6f9;--ink:#1f2733;--mut:#6b7280;--line:#d9dee6;--panel:#ffffff;
+--cor:#b83a2e;--corl:#fbeae8;--ok:#e6f4ec;
+--schaduw:0 1px 3px rgba(20,40,70,.08),0 4px 14px rgba(20,40,70,.06)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--achter);color:var(--ink);font:15px/1.6 Verdana,Geneva,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.2;margin:0}
+h2{font-size:18px;margin-bottom:12px;color:var(--g)}
+header{background:var(--g);color:#fff;padding:12px max(4vw,16px)}
+.balk{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
+.schoollogo{background:#fff url(logo-deresonant.png) no-repeat center/contain;background-origin:content-box;padding:5px 10px;box-sizing:content-box;width:145px;height:30px;border-radius:8px;flex:none}
+.streep{width:6px;align-self:stretch;background:var(--or);border-radius:3px}
+.titel{font-weight:bold;font-size:17px;letter-spacing:.2px}
+.titel small{display:block;font-weight:normal;font-size:12px;opacity:.85}
+.wie{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+.wie button{background:transparent;border-color:#fff;color:#fff;min-height:36px;padding:6px 12px;font-size:13px}
+.wie button:hover{background:rgba(255,255,255,.12)}
+main{padding:20px max(4vw,16px) 60px;max-width:1240px;margin:0 auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:var(--schaduw)}
+.smal{max-width:420px;margin:30px auto}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+label{font-size:13px;color:var(--mut);display:block}
+input,select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:42px}
+.smal input{width:100%;margin-bottom:12px}
+input[type=checkbox]{min-height:auto;width:18px;height:18px;accent-color:var(--g);vertical-align:middle}
+button{font:inherit;font-size:14px;border:1px solid var(--g);border-radius:8px;padding:9px 16px;min-height:42px;cursor:pointer;background:var(--g);color:#fff}
+button:hover{filter:brightness(1.08)}
+button:disabled{opacity:.5;cursor:default}
+button.sec{background:transparent;color:var(--g);border-color:var(--g)}
+button.sec:hover{background:var(--gl);filter:none}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.mut{color:var(--mut);font-size:13px}
+.fout{background:var(--corl);border-left:5px solid var(--cor);padding:10px 12px;border-radius:8px;margin:0 0 12px}
+.goed{background:var(--ok);border-left:5px solid #2e7d4f;padding:10px 12px;border-radius:8px;margin:0 0 12px}
+.moment{border-left:6px solid var(--or)}
+.moment b{color:var(--g)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--gl);border:1px solid #c9d8ec;border-radius:999px;padding:3px 11px;font-size:13px}
+.studs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 12px;margin:10px 0}
+.studs label{color:var(--ink);font-size:14px;padding:6px 0;cursor:pointer}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+th{font-size:13px;color:var(--g);font-weight:bold;background:var(--gl)}
+details summary{cursor:pointer;color:var(--g);font-weight:bold}
+.note{font-size:12px;color:var(--mut);margin-top:30px}
+.laden{text-align:center;color:var(--mut);padding:40px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0}.wie{margin-left:0}}
+@media(max-width:560px){.schoollogo{width:100px;height:21px;padding:4px 7px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="balk">
+    <div class="schoollogo" role="img" aria-label="De Resonant"></div>
+    <div class="streep"></div>
+    <h1 class="titel">RemPlanner<small>Remediëring 3e graad · voor leerkrachten</small></h1>
+    <div class="wie" id="wie"></div>
+  </div>
+</header>
+<main id="app"><p class="laden">Laden…</p></main>
+<script src="js/config.js"></script>
+<script>
+{
+const C=window.REMPLANNER_CONFIG||{};
+const TOKEN_KEY='remplanner-token';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app=document.getElementById('app'),wie=document.getElementById('wie');
+const opslag={get(){try{return localStorage.getItem(TOKEN_KEY)}catch(e){return null}},
+  set(v){try{v?localStorage.setItem(TOKEN_KEY,v):localStorage.removeItem(TOKEN_KEY)}catch(e){}}};
+
+const MELDINGEN={
+  FOUTE_LOGIN:'Gebruikersnaam of wachtwoord klopt niet.',
+  SESSIE_VERLOPEN:'Je bent afgemeld. Meld je opnieuw aan.',
+  GEEN_MOMENT:'Er is op dit moment geen remediëringsmoment open.',
+  DEADLINE_VOORBIJ:'De deadline is voorbij: je kan niets meer doorgeven of wijzigen.',
+  FOUT_AANTAL_UREN:'Kies een geldig aantal lesuren.',
+  VAK_NIET_TOEGELATEN:'Dit vak hoort niet bij jouw lesopdracht.',
+  LEERLING_NIET_TOEGELATEN:'Je kan enkel leerlingen kiezen uit klassen waaraan je lesgeeft.',
+  GEEN_LEERLINGEN:'Kies eerst minstens één leerling.',
+  NIET_GEVONDEN:'Deze remediëring bestaat niet meer. Vernieuw de pagina.',
+  FOUT_WACHTWOORD:'Je huidige wachtwoord klopt niet.',
+  TE_KORT:'Je nieuwe wachtwoord moet minstens 6 tekens hebben.',
+  ZELFDE_WACHTWOORD:'Kies een ander wachtwoord dan het startwachtwoord.',
+  EERST_WACHTWOORD:'Kies eerst je eigen wachtwoord.'
+};
+async function rpc(naam,args){
+  let r;
+  try{r=await fetch(C.url+'/rest/v1/rpc/'+naam,{method:'POST',headers:{'apikey':C.key,'Content-Type':'application/json'},body:JSON.stringify(args)})}
+  catch(e){throw new Error('Geen verbinding met de databank. Controleer je internet en probeer opnieuw.')}
+  const tekst=await r.text();let data=null;try{data=tekst?JSON.parse(tekst):null}catch(e){}
+  if(!r.ok){const code=(data&&data.message)||'';const err=new Error(MELDINGEN[code]||'Er liep iets mis ('+(code||r.status)+'). Probeer later opnieuw.');err.code=code;throw err}
+  return data;
+}
+
+let token=opslag.get(),D=null,form=null,melding=null,armed=null,bezig=false,startPw=null;
+
+function datumTekst(d){if(!d)return'';const x=new Date(d+'T12:00:00');return x.toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+function tijdTekst(t){if(!t)return'';return new Date(t).toLocaleString('nl-BE',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}
+const LB=()=>Object.fromEntries(D.leerlingen.map(s=>[s.id,s]));
+const vakken=()=>[...new Set(D.lesopdracht.map(x=>x.vak))];
+const klassenVan=v=>[...new Set(D.lesopdracht.filter(x=>x.vak===v).map(x=>x.klas))];
+const alleKlassen=()=>[...new Set(D.lesopdracht.map(x=>x.klas))].sort();
+const nieuwForm=()=>{const v=vakken()[0]||'';return{id:null,vak:v,klas:klassenVan(v)[0]||alleKlassen()[0]||'',sel:new Set(),uren:1}};
+const gesloten=()=>!D.moment||D.moment.gesloten;
+
+function vLogin(fout){
+  wie.innerHTML='';
+  app.innerHTML=`<div class="panel smal"><h2>Aanmelden</h2>
+    ${fout?`<p class="fout" role="alert">${esc(fout)}</p>`:''}
+    <form id="login">
+      <label for="g">Gebruikersnaam</label><input id="g" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="voornaam.familienaam" required>
+      <label for="w">Wachtwoord</label><input id="w" type="password" autocomplete="current-password" required>
+      <button type="submit" style="width:100%">Aanmelden</button>
+    </form>
+    <p class="mut" style="margin:12px 0 0">Je gebruikersnaam en wachtwoord krijg je van de beheerder.</p></div>`;
+  document.getElementById('g').focus();
+}
+
+function vEerste(fout){
+  wie.innerHTML=`<span>${esc(D.leerkracht.naam)}</span><button data-act="uit">Afmelden</button>`;
+  app.innerHTML=`<div class="panel smal"><h2>Kies je eigen wachtwoord</h2>
+    <p style="margin:0 0 12px">Welkom, ${esc(D.leerkracht.naam)}. Je meldt je voor het eerst aan. Kies eerst een eigen wachtwoord van minstens 6 tekens. Daarna kan je je remediëring doorgeven.</p>
+    ${fout?`<p class="fout" role="alert">${esc(fout)}</p>`:''}
+    <form id="eerste">
+      <input type="text" autocomplete="username" value="${esc(D.leerkracht.gebruikersnaam)}" hidden readonly>
+      ${startPw?'':`<label for="e-oud">Startwachtwoord (van de beheerder)</label><input id="e-oud" type="password" autocomplete="current-password" required>`}
+      <label for="e-n1">Nieuw wachtwoord</label><input id="e-n1" type="password" autocomplete="new-password" minlength="6" required>
+      <label for="e-n2">Nieuw wachtwoord herhalen</label><input id="e-n2" type="password" autocomplete="new-password" minlength="6" required>
+      <button type="submit" style="width:100%">Wachtwoord opslaan</button>
+    </form></div>`;
+  document.getElementById(startPw?'e-n1':'e-oud').focus();
+}
+
+function vApp(){
+  if(D.leerkracht.moet_wijzigen)return vEerste();
+  wie.innerHTML=`<span>${esc(D.leerkracht.naam)}</span><button data-act="uit">Afmelden</button>`;
+  const m=D.moment,lb=LB();
+  if(!form)form=nieuwForm();
+  let momentHtml;
+  if(!m)momentHtml=`<div class="panel moment"><h2>Geen remediëringsmoment open</h2><p class="mut" style="margin:0">De beheerder heeft nog geen remediëringsmoment opengezet. Kom later terug.</p></div>`;
+  else momentHtml=`<div class="panel moment"><h2>${esc(m.naam)}</h2>
+    <p style="margin:0">Datum: <b>${m.datum?esc(datumTekst(m.datum)):'nog niet vastgelegd'}</b> · ${m.lesuren} lesuren</p>
+    ${m.deadline?`<p style="margin:4px 0 0">${m.gesloten?'<b style="color:var(--cor)">De deadline is voorbij.</b> Je kan je remediëringen nog bekijken, maar niet meer wijzigen.':'Doorgeven kan tot <b>'+esc(tijdTekst(m.deadline))+'</b>.'}</p>`:`<p class="mut" style="margin:4px 0 0">Je kan je remediëring nu al doorgeven. De beheerder maakt na de deadline het rooster.</p>`}</div>`;
+
+  const per={};D.lesopdracht.forEach(x=>(per[x.vak]=per[x.vak]||[]).push(x.klas));
+  const lesopdr=D.lesopdracht.length?`<div class="panel"><h2>Mijn lesopdracht 3e graad</h2><p class="mut" style="margin:0">${Object.entries(per).map(([v,k])=>`<b>${esc(v)}</b>: ${k.map(esc).join(', ')}`).join('<br>')}</p></div>`:'';
+
+  let formHtml='';
+  if(m&&!m.gesloten&&D.lesopdracht.length){
+    const vOpts=vakken(),kOpts=klassenVan(form.vak).length?klassenVan(form.vak):alleKlassen();
+    if(!kOpts.includes(form.klas)&&!alleKlassen().includes(form.klas))form.klas=kOpts[0];
+    const klasLijst=[...new Set([...kOpts,...alleKlassen()])];
+    const studs=D.leerlingen.filter(s=>s.klas===form.klas);
+    const allesAan=studs.length&&studs.every(x=>form.sel.has(x.id));
+    formHtml=`<div class="panel"><h2>${form.id?'Remediëring bewerken':'Nieuwe remediëring'}</h2>
+    <div class="row">
+      <div><label for="f-vak">Vak</label><select id="f-vak" data-ch="f-vak">${vOpts.map(v=>`<option ${v===form.vak?'selected':''}>${esc(v)}</option>`).join('')}</select></div>
+      <div><label for="f-uren">Aantal lesuren</label><select id="f-uren" data-ch="f-uren">${Array.from({length:m.lesuren},(_,i)=>`<option value="${i+1}" ${form.uren===i+1?'selected':''}>${i+1}</option>`).join('')}</select></div>
+      <div><label for="f-klas">Klaslijst</label><select id="f-klas" data-ch="f-klas">${klasLijst.map(k=>`<option ${k===form.klas?'selected':''}>${esc(k)}</option>`).join('')}</select></div>
+    </div>
+    ${studs.length?`<div class="row" style="margin-top:10px"><button class="sec" data-act="f-all">${allesAan?'Niemand van '+esc(form.klas)+' selecteren':'Alle leerlingen van '+esc(form.klas)+' selecteren'}</button></div>`:''}
+    <div class="studs">${studs.map(s=>`<label><input type="checkbox" data-ch="f-st" value="${esc(s.id)}" ${form.sel.has(s.id)?'checked':''}> ${esc(s.naam)}</label>`).join('')||'<span class="mut">Deze klas heeft geen leerlingen.</span>'}</div>
+    <p class="mut" style="margin:4px 0">Geselecteerd (${form.sel.size})${klasLijst.length>1?' – wissel van klaslijst om leerlingen uit je andere klassen toe te voegen':''}:</p>
+    <div class="chips" style="margin-bottom:12px">${[...form.sel].map(x=>`<span class="chip">${esc(lb[x]?.naam)} · ${esc(lb[x]?.klas)}</span>`).join('')||'<span class="mut">nog niemand</span>'}</div>
+    <div class="row"><button data-act="f-save" ${bezig?'disabled':''}>${form.id?'Wijzigingen opslaan':'Remediëring doorgeven'}</button>${form.id?'<button class="sec" data-act="f-cancel">Annuleren</button>':''}</div>
+  </div>`;
+  } else if(m&&!D.lesopdracht.length){
+    formHtml=`<div class="panel"><p class="mut" style="margin:0">Er is geen lesopdracht in de 3e graad aan jou gekoppeld. Neem contact op met de beheerder als dat niet klopt.</p></div>`;
+  }
+
+  const mine=D.remedieringen;
+  const lijst=m?`<div class="panel"><h2>Mijn remediëringen</h2>
+    ${mine.length?`<table class="stack"><thead><tr><th>Vak</th><th>Lesuren</th><th>Leerlingen</th><th></th></tr></thead><tbody>
+    ${mine.map(r=>`<tr><td>${esc(r.vak)}</td><td>${r.uren}</td><td>${r.leerlingen.map(x=>lb[x]?esc(lb[x].naam)+' ('+esc(lb[x].klas)+')':'<span class="mut">leerling niet meer actief</span>').join(', ')}</td>
+    <td style="white-space:nowrap">${m.gesloten?'':`<button class="sec" data-act="r-edit" data-id="${esc(r.id)}">Bewerken</button> <button class="sec" data-act="r-del" data-id="${esc(r.id)}">${armed===r.id?'Zeker?':'Verwijderen'}</button>`}</td></tr>`).join('')}</tbody></table>`
+    :'<p class="mut" style="margin:0">Je hebt nog geen remediëringen doorgegeven voor dit moment.</p>'}</div>`:'';
+
+  const ww=`<div class="panel"><details id="ww-det"><summary>Wachtwoord wijzigen</summary>
+    <form id="ww" class="row" style="margin-top:12px">
+      <div><label for="ww-oud">Huidig wachtwoord</label><input id="ww-oud" type="password" autocomplete="current-password" required></div>
+      <div><label for="ww-nieuw">Nieuw wachtwoord (min. 6 tekens)</label><input id="ww-nieuw" type="password" autocomplete="new-password" minlength="6" required></div>
+      <button type="submit">Wijzigen</button></form></details></div>`;
+
+  const ber=melding?`<p class="${melding.ok?'goed':'fout'}" role="${melding.ok?'status':'alert'}">${esc(melding.tekst)}</p>`:'';
+  app.innerHTML=momentHtml+ber+lesopdr+formHtml+lijst+ww+
+    `<p class="note">Wat je hier doorgeeft gaat rechtstreeks naar de beheerder, die er na de deadline het rooster van die dag mee maakt.</p>`;
+}
+
+function render(){D?vApp():vLogin()}
+function toon(tekst,ok){melding={tekst,ok};render();window.scrollTo({top:0,behavior:'smooth'})}
+function fout(e){if(e.code==='SESSIE_VERLOPEN'){token=null;opslag.set(null);D=null;form=null;vLogin(e.message);return}toon(e.message,false)}
+
+app.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(e.target.id==='login'){
+    const btn=e.target.querySelector('button');btn.disabled=true;btn.textContent='Even geduld…';
+    try{const r=await rpc('lk_login',{p_gebruikersnaam:document.getElementById('g').value,p_wachtwoord:document.getElementById('w').value});
+      startPw=document.getElementById('w').value;token=r.token;opslag.set(token);D=r;form=null;melding=null;render()}
+    catch(err){vLogin(err.message);const g=document.getElementById('g');g.value=err.code==='FOUTE_LOGIN'?'':g.value}
+  }
+  if(e.target.id==='eerste'){
+    const n1=document.getElementById('e-n1').value,n2=document.getElementById('e-n2').value;
+    if(n1!==n2){vEerste('De twee nieuwe wachtwoorden zijn niet gelijk.');return}
+    const oud=startPw||document.getElementById('e-oud').value;
+    const btn=e.target.querySelector('button');btn.disabled=true;
+    try{await rpc('lk_wachtwoord_wijzigen',{p_token:token,p_oud:oud,p_nieuw:n1});
+      startPw=null;D.leerkracht.moet_wijzigen=false;toon('Je eigen wachtwoord is opgeslagen. Gebruik het voortaan om je aan te melden.',true)}
+    catch(err){if(err.code==='SESSIE_VERLOPEN')return fout(err);if(err.code==='FOUT_WACHTWOORD')startPw=null;vEerste(err.message)}
+    return;
+  }
+  if(e.target.id==='ww'){
+    try{await rpc('lk_wachtwoord_wijzigen',{p_token:token,p_oud:document.getElementById('ww-oud').value,p_nieuw:document.getElementById('ww-nieuw').value});
+      toon('Je wachtwoord is gewijzigd.',true)}catch(err){fout(err)}
+  }
+});
+app.addEventListener('change',e=>{
+  const el=e.target,ch=el.dataset.ch;if(!ch)return;
+  if(ch==='f-vak'){form.vak=el.value;const k=klassenVan(el.value);if(k.length&&!k.includes(form.klas))form.klas=k[0]}
+  if(ch==='f-uren')form.uren=+el.value;
+  if(ch==='f-klas')form.klas=el.value;
+  if(ch==='f-st')el.checked?form.sel.add(el.value):form.sel.delete(el.value);
+  armed=null;render();
+});
+document.addEventListener('click',async e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;
+  if(a==='uit'){try{await rpc('lk_logout',{p_token:token})}catch(err){}startPw=null;token=null;opslag.set(null);D=null;form=null;melding=null;vLogin();return}
+  if(a==='f-all'){const st=D.leerlingen.filter(x=>x.klas===form.klas).map(x=>x.id);const alle=st.every(i=>form.sel.has(i));st.forEach(i=>alle?form.sel.delete(i):form.sel.add(i))}
+  if(a==='f-cancel'){form=nieuwForm();melding=null}
+  if(a==='r-edit'){const r=D.remedieringen.find(x=>x.id===el.dataset.id);if(!r)return;const eerste=D.leerlingen.find(s=>s.id===r.leerlingen[0]);
+    form={id:r.id,vak:r.vak,klas:eerste?eerste.klas:(klassenVan(r.vak)[0]||alleKlassen()[0]),sel:new Set(r.leerlingen.filter(x=>LB()[x])),uren:r.uren};melding=null;armed=null;render();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(a==='r-del'){if(armed!==el.dataset.id){armed=el.dataset.id;render();return}
+    armed=null;try{D=Object.assign(D,await rpc('lk_verwijder',{p_token:token,p_id:el.dataset.id}));if(form.id===el.dataset.id)form=nieuwForm();toon('De remediëring is verwijderd.',true)}catch(err){fout(err)}return}
+  if(a==='f-save'){
+    if(!form.sel.size){toon(MELDINGEN.GEEN_LEERLINGEN,false);return}
+    bezig=true;render();
+    try{const r=await rpc('lk_bewaar',{p_token:token,p_id:form.id,p_vak:form.vak,p_uren:form.uren,p_leerlingen:[...form.sel]});
+      const was=form.id;D=Object.assign(D,r);form=nieuwForm();bezig=false;toon(was?'Je wijzigingen zijn opgeslagen.':'Je remediëring is doorgegeven.',true)}
+    catch(err){bezig=false;fout(err)}return}
+  armed=null;render();
+});
+
+(async()=>{
+  if(!C.url||!C.key){app.innerHTML='<div class="panel">De site is nog niet verbonden met de databank (js/config.js is leeg).</div>';return}
+  if(!token){vLogin();return}
+  try{D=await rpc('lk_gegevens',{p_token:token});render()}
+  catch(err){if(err.code==='SESSIE_VERLOPEN'){token=null;opslag.set(null);vLogin()}else app.innerHTML=`<div class="panel"><p class="fout">${esc(err.message)}</p><button onclick="location.reload()">Opnieuw proberen</button></div>`}
+})();
+}
+</script>
+</body>
+</html>
